@@ -13,7 +13,7 @@ The SDK supports 7 OAuth grant types through `OAuthBuilder` and dedicated auth m
 | `REFRESH_TOKEN` | `.refreshToken("...")` | clientId, clientSecret, refreshToken | Server-side long-lived access |
 | `AUTHORIZATION_CODE` | `.grantToken("...")` | clientId, clientSecret, grantToken, redirectURL, (codeVerifier) | Web app OAuth callback |
 | `CLIENT_CREDENTIALS` | `.clientCredentials()` | clientId, clientSecret, scope, orgId | Server-to-server |
-| `DEVICE_CODE` | N/A (dedicated functions) | clientId, clientSecret, scope | Headless/IoT devices |
+| `DEVICE_CODE` | N/A (dedicated `requestDeviceCode()` / `pollForDeviceToken()`) | clientId, clientSecret, scope | Headless/IoT devices |
 | `IMPLICIT` | `.build()` + `parseImplicitFragment()` | accessToken, expiresIn | Legacy browser apps |
 | `ACCESS_TOKEN` | `.accessToken("...")` | accessToken | Quick testing |
 | `STORED` | `.id("...")` | id, store | Resuming persisted session |
@@ -159,7 +159,7 @@ sequenceDiagram
 - **OAuthBuilder** — `src/auth/oauth-builder.ts` (130 LOC). Validates required fields per grant type in `build()`.
 - **AuthorizationUrlBuilder** — `src/auth/authorization-url.ts` (100 LOC). Builds OAuth consent URLs. Supports PKCE via `.pkce()`.
 - **PKCE** — `src/auth/pkce.ts` (52 LOC). `generateCodeVerifier()`, `generateCodeChallenge()`, `generatePKCEPair()` using `node:crypto`.
-- **Device Auth** — `src/auth/device-auth.ts` (200 LOC). `requestDeviceCode()` and `pollForDeviceToken()` with AbortSignal support.
+- **Device Auth** — `src/auth/device-auth.ts` (210 LOC). `requestDeviceCode()` and `pollForDeviceToken()` with AbortSignal support.
 - **Authorization URL parsing** — `src/auth/authorization-url.ts` also exports `parseImplicitFragment()` for extracting tokens from `#` fragments.
 
 ## Key Contracts and Invariants
@@ -170,9 +170,12 @@ sequenceDiagram
 - **At least one of**: grantToken, refreshToken, accessToken, or id must be provided
 
 ### Device Auth Polling (`pollForDeviceToken`)
-- Handles `authorization_pending` (retry), `slow_down` (increase interval), `expired_token` (throw), `access_denied` (throw)
-- Supports `AbortSignal` for cancellation
-- Respects the `expires_in` window from the device code response
+- Polls `POST {accountsUrl}` (the Zoho accounts token endpoint) with `grant_type=device_code` and `code=device_code`, at an interval taken from the device-code response (default 5s)
+- Handles `authorization_pending` (retry), `slow_down` (increase interval by 5s and notify `onPoll("slow_down")`), `expired_token` (throw), `access_denied` (throw)
+- Supports `AbortSignal` for cancellation, checked both before and after the sleep
+- `onPoll` callback receives status updates (`"authorization_pending"`, `"slow_down"`, `"success"`)
+- Respects the `expires_in` window from the device-code response; throws `DEVICE_AUTH_ERROR` if the window elapses without success
+- `requestDeviceCode` posts to `environment.getDeviceCodeUrl()` (derived from the accounts URL by replacing `/token` with `/device/code`) and accepts `verification_uri` as a fallback for `verification_url`
 
 ### PKCE
 - Code verifier: 43–128 URL-safe characters, `node:crypto.randomBytes`

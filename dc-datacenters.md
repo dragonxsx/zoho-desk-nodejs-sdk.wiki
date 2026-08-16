@@ -38,9 +38,9 @@ abstract class DataCenter {
 | US | `USDataCenter` | `https://desk.zoho.com` | `https://accounts.zoho.com/oauth/v2/token` | `USDataCenter.PRODUCTION()` |
 | EU | `EUDataCenter` | `https://desk.zoho.eu` | `https://accounts.zoho.eu/oauth/v2/token` | `EUDataCenter.PRODUCTION()` |
 | IN | `INDataCenter` | `https://desk.zoho.in` | `https://accounts.zoho.in/oauth/v2/token` | `INDataCenter.PRODUCTION()` |
-| AU | `AUDataCenter` | `https://desk.zoho.au` | `https://accounts.zoho.au/oauth/v2/token` | `AUDataCenter.PRODUCTION()` |
+| AU | `AUDataCenter` | `https://desk.zoho.com.au` | `https://accounts.zoho.com.au/oauth/v2/token` | `AUDataCenter.PRODUCTION()` |
 | CA | `CADataCenter` | `https://desk.zoho.ca` | `https://accounts.zoho.ca/oauth/v2/token` | `CADataCenter.PRODUCTION()` |
-| CN | `CNDataCenter` | `https://desk.zoho.cn` | `https://accounts.zoho.cn/oauth/v2/token` | `CNDataCenter.PRODUCTION()` |
+| CN | `CNDataCenter` | `https://desk.zoho.com.cn` | `https://accounts.zoho.com.cn/oauth/v2/token` | `CNDataCenter.PRODUCTION()` |
 | JP | `JPDataCenter` | `https://desk.zoho.jp` | `https://accounts.zoho.jp/oauth/v2/token` | `JPDataCenter.PRODUCTION()` |
 
 ## Environment Object

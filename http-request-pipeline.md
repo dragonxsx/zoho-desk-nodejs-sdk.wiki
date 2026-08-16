@@ -8,14 +8,13 @@ The HTTP transport layer is built on Kiota's `FetchRequestAdapter` with a custom
 
 ## Middleware Chain Order
 
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Parse error on line 3: ...->|adapter.sendAsync()| B[FetchRequestAd Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS' -->
-```text
+```mermaid
 flowchart LR
     A[Generated Request Builder]
-    A -->|adapter.sendAsync()| B[FetchRequestAdapter]
+    A -->|"adapter.sendAsync()"| B[FetchRequestAdapter]
     B --> C[EmptyQueryParamMiddleware]
     C --> D[ZohoErrorMiddleware]
-    D --> E[RetryHandler (custom)]
+    D --> E["RetryHandler (custom)"]
     E --> F[Kiota Default Middlewares]
     F -->|custom fetch| G[Node fetch via undici]
     G --> H[Zoho Desk API]
@@ -119,6 +118,15 @@ This is Node.js-specific (uses `undici` dispatcher). The proxy URL is `http://` 
 
 When no proxy is configured, `customFetch` remains `undefined` and Kiota uses its default fetch implementation. When a proxy is configured, the custom fetch wraps every call with the undici dispatcher.
 
+## Change Navigation
+
+When adding a new middleware, the exact ordering matters:
+- In `createRequestAdapter()` (`src/http/zoho-http-client.ts`), Kiota's defaults come first, then `unshift(new ZohoErrorMiddleware())`, then `unshift(new EmptyQueryParamMiddleware())`. A new middleware's position in the array determines both its request-direction order and its response-direction order. If a new middleware must see responses *after* retry (like the error translator), place it closer to the front of the array; if it must clean requests *before* the URL reaches everything else (like the empty-param stripper), it should be the first element.
+- The retry handler replacement is done by finding the existing `RetryHandler` instance in the array and swapping it — a new middleware that also extends/duplicates `RetryHandler` will be found instead (the first match wins).
+- `ZohoErrorMiddleware` and `EmptyQueryParamMiddleware` both throw if `next` is unset; keep them wired only through `createRequestAdapter()` (unit tests stub `next` directly).
+
+Focused tests for middleware changes: `tests/zoho-error-middleware.test.ts`, `tests/empty-query-param-middleware.test.ts`, `tests/proxy.test.ts`. Narrow validation: `npx vitest run tests/zoho-error-middleware.test.ts tests/empty-query-param-middleware.test.ts`.
+
 ## Source References
 
 - `src/http/zoho-http-client.ts` — `createRequestAdapter()` (78 LOC)
@@ -146,4 +154,4 @@ npx vitest run tests/zoho-error-middleware.test.ts tests/empty-query-param-middl
 - [Configuration](domain-configuration) — SDKConfig retry settings and proxy configuration
 - [Exceptions](domain-exceptions) — ZohoApiError structure
 - [Facade Client](client-facade) — how the adapter is created in createAdapter()
-- [Architecture Overview](architecture-overview) — request flow diagrammd) — request flow diagram
+- [Architecture Overview](architecture-overview) — request flow diagram

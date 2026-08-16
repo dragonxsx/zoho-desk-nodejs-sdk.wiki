@@ -38,6 +38,7 @@ override toString(): string {
 | `SDK_UNINITIALIZATION_ERROR` | `Initializer.getInitializer()` | Called `createDeskClient()` without initializing |
 | `TOKEN_ERROR` | `OAuthToken.authenticate()` | Expired non-refreshable token, failed refresh/generation |
 | `TOKEN_REVOKE_ERROR` | `OAuthToken.revoke()` | Revocation request failed |
+| `TOKEN_STORE_ERROR` | `FileStore` (all methods) | CSV read/write failed |
 | `DEVICE_AUTH_ERROR` | `device-auth.ts` | Device code request failure, polling errors, access denied, timeout |
 | `INITIALIZATION_ERROR` (warn) | `Initializer.initialize()` | Eager token generation failed (non-fatal) |
 
@@ -106,6 +107,7 @@ try {
 - `src/exception/sdk-exception.ts` — internal error class (33 lines)
 - `src/exception/zoho-api-error.ts` — API error class (33 lines)
 - `src/http/zoho-error-middleware.ts` — error middleware that throws ZohoApiError (100 lines)
+- `src/store/file-store.ts` — wraps file I/O failures in `SDKException` with `TOKEN_STORE_ERROR`
 
 ## Related Tests
 

@@ -4,11 +4,11 @@
 
 # Directories
 
-- [architecture](architecture/)
-- [auth](auth/)
-- [client](client/)
-- [codegen](codegen/)
-- [dc](dc/)
-- [domain](domain/)
-- [http](http/)
-- [store](store/)
+- [architecture](architecture)
+- [auth](auth)
+- [client](client)
+- [codegen](codegen)
+- [dc](dc)
+- [domain](domain)
+- [http](http)
+- [store](store)

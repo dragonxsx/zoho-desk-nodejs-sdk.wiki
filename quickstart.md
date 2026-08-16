@@ -6,7 +6,7 @@
 
 This wiki documents the hand-written layer (~3.5k LOC) of the [Zoho Desk Node.js SDK](https://github.com/dragonxsx/zoho-desk-nodejs-sdk), an ESM-only TypeScript SDK (Node >= 18) that wraps 126 Kiota-generated API client modules with OAuth, data-center routing, error translation, logging, proxy support, and token persistence.
 
-> For installation, quick-start snippets, and per-grant-type usage, see **[README.md](/README.md)**. This wiki explains *how the pieces fit together and why*.
+> For installation, quick-start snippets, and per-grant-type usage, see **[README.md](https://github.com/dragonxsx/zoho-desk-nodejs-sdk/blob/371a7cf/README.md)**. This wiki explains *how the pieces fit together and why*.
 
 ## Knowledge Base Structure
 
